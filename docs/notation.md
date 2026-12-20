@@ -88,6 +88,9 @@ $\sigma$ means the sigmoid unless a notebook says otherwise. Where it means a st
 | $E_{\text{gen}}$ | Generalisation error: the expected loss on a new example |
 | $\hat{E}_{\text{train}}$, $\hat{E}_{\text{val}}$, $\hat{E}_{\text{test}}$ | Average loss on the training, validation or test set: an estimate of $E_{\text{gen}}$ |
 | $g_i$ | Group of example $i$ (e.g. the patient it came from) |
+| $V$ | Number of folds in cross-validation (the "k" in "k-fold") |
+| $\hat{E}_v$ | Average loss on fold $v$, from the model trained on the other folds |
+| $\hat{E}_{\text{CV}}$ | Cross-validation error: the average of $\hat{E}_1, \dots, \hat{E}_V$ |
 | $f(x)$ | True average target at input $x$ |
 | $\hat{f}_m(x)$ | Prediction at $x$ of the model fitted to training set $m$ |
 | $\bar{f}(x)$ | Average of the $M$ predictions $\hat{f}_1(x), \dots, \hat{f}_M(x)$ |
@@ -100,6 +103,7 @@ $\sigma$ means the sigmoid unless a notebook says otherwise. Where it means a st
 | $j$ | Features, $1, \dots, d$ |
 | $k$ | Classes, $1, \dots, K$ |
 | $m$ | Fits to different training sets, $1, \dots, M$ |
+| $v$ | Folds, $1, \dots, V$ |
 | $t$ | Iterations or time steps |
 
 ## Terms
