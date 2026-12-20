@@ -17,11 +17,12 @@ sampler diagnostics in [MCMC](../mcmc/index.md), backtesting in
 
 3.1 Data splitting and leakage <data_splitting_and_leakage>
 3.2 Bias-variance trade-off <bias_variance>
+3.3 Cross-validation <cross_validation>
 ```
 
 ## Planned
 
-1. Cross-validation (`cross_validation.ipynb`): k-fold, stratified, grouped, nested
+1. Cross-validation variants (`cross_validation_variants.ipynb`): stratified, grouped, nested
 2. Classification metrics (`classification_metrics.ipynb`): confusion matrix, precision/recall, F-beta, ROC-AUC, PR-AUC, log loss
 3. Regression metrics (`regression_metrics.ipynb`): MSE, MAE, MAPE, R², quantile loss
 4. Imbalanced data (`imbalanced_data.ipynb`): resampling, class weights, threshold choice
