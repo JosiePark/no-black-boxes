@@ -9,14 +9,19 @@ import numpy as np
 
 @dataclass
 class BiasVariance:
-    """Bias and variance of a model, averaged over the inputs.
+    r"""Squared bias and variance of a model, as returned by :func:`bias_variance`.
+
+    Both are averaged over the :math:`n` inputs. See :func:`bias_variance` for the full
+    equations.
 
     Attributes
     ----------
     bias_squared : float
-        Squared gap between the average fit and the truth.
+        Average squared gap :math:`\left(\bar{f}(x_i) - f(x_i)\right)^2` between the
+        average fit and the true average target.
     variance : float
-        Spread of the individual fits around the average fit.
+        Average squared gap :math:`\left(\hat{f}_m(x_i) - \bar{f}(x_i)\right)^2` between
+        each fit and the average fit, over the :math:`M` fits as well as the inputs.
     """
 
     bias_squared: float
