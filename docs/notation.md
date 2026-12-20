@@ -73,6 +73,8 @@ Vectors are columns, so $\mathbf{w}^\top\mathbf{x} = \sum_j w_j x_j$.
 | $\sim$ | "is distributed as" |
 | $\log$ | Natural logarithm |
 
+"Bias" means the constant term $b$ of a model, except in the bias-variance trade-off, where it means the part of the error caused by a model that is too simple. Notebooks that use the second meaning say so.
+
 $\sigma$ means the sigmoid unless a notebook says otherwise. Where it means a standard deviation, as in $\mathcal{N}(\mu, \sigma^2)$, the notebook says so.
 
 ## Model evaluation
@@ -86,6 +88,9 @@ $\sigma$ means the sigmoid unless a notebook says otherwise. Where it means a st
 | $E_{\text{gen}}$ | Generalisation error: the expected loss on a new example |
 | $\hat{E}_{\text{train}}$, $\hat{E}_{\text{val}}$, $\hat{E}_{\text{test}}$ | Average loss on the training, validation or test set: an estimate of $E_{\text{gen}}$ |
 | $g_i$ | Group of example $i$ (e.g. the patient it came from) |
+| $f(x)$ | True average target at input $x$ |
+| $\hat{f}_m(x)$ | Prediction at $x$ of the model fitted to training set $m$ |
+| $\bar{f}(x)$ | Average of the $M$ predictions $\hat{f}_1(x), \dots, \hat{f}_M(x)$ |
 
 ## Indices
 
@@ -94,6 +99,7 @@ $\sigma$ means the sigmoid unless a notebook says otherwise. Where it means a st
 | $i$ | Examples, $1, \dots, n$ |
 | $j$ | Features, $1, \dots, d$ |
 | $k$ | Classes, $1, \dots, K$ |
+| $m$ | Fits to different training sets, $1, \dots, M$ |
 | $t$ | Iterations or time steps |
 
 ## Terms

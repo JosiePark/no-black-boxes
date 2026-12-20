@@ -23,5 +23,6 @@ Learning a mapping from features to targets using labelled examples.
 7. Ensembles (`ensembles.ipynb`): bagging, random forests, gradient boosting
 
 Read [Model evaluation](../model_evaluation/index.md) alongside this section,
-after the first few notebooks. Neural networks have their own section:
+after the first few notebooks, and its bias-variance note before Regularisation.
+Neural networks have their own section:
 [Neural networks](../neural_networks/index.md).

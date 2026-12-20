@@ -16,21 +16,19 @@ sampler diagnostics in [MCMC](../mcmc/index.md), backtesting in
 :maxdepth: 1
 
 3.1 Data splitting and leakage <data_splitting_and_leakage>
+3.2 Bias-variance trade-off <bias_variance>
 ```
 
 ## Planned
 
-1. Bias-variance trade-off (`bias_variance.ipynb`): underfitting and overfitting, with polynomial
-   regression as the example; learning curves. Read before cross-validation and
-   [Regularisation](../supervised_learning/index.md).
-2. Cross-validation (`cross_validation.ipynb`): k-fold, stratified, grouped, nested
-3. Classification metrics (`classification_metrics.ipynb`): confusion matrix, precision/recall, F-beta, ROC-AUC, PR-AUC, log loss
-4. Regression metrics (`regression_metrics.ipynb`): MSE, MAE, MAPE, R², quantile loss
-5. Imbalanced data (`imbalanced_data.ipynb`): resampling, class weights, threshold choice
-6. Calibration (`calibration.ipynb`): reliability diagrams, Platt scaling, isotonic regression
-7. Hyperparameter tuning (`hyperparameter_tuning.ipynb`): grid, random, Bayesian optimisation
-8. Comparing models (`comparing_models.ipynb`): hypothesis testing (p-values, type I and II
+1. Cross-validation (`cross_validation.ipynb`): k-fold, stratified, grouped, nested
+2. Classification metrics (`classification_metrics.ipynb`): confusion matrix, precision/recall, F-beta, ROC-AUC, PR-AUC, log loss
+3. Regression metrics (`regression_metrics.ipynb`): MSE, MAE, MAPE, R², quantile loss
+4. Imbalanced data (`imbalanced_data.ipynb`): resampling, class weights, threshold choice
+5. Calibration (`calibration.ipynb`): reliability diagrams, Platt scaling, isotonic regression
+6. Hyperparameter tuning (`hyperparameter_tuning.ipynb`): grid, random, Bayesian optimisation
+7. Comparing models (`comparing_models.ipynb`): hypothesis testing (p-values, type I and II
    errors, confidence intervals), bootstrap CIs, paired tests, McNemar, multiple comparisons
-9. Interpretability (`interpretability.ipynb`): permutation importance, partial dependence, SHAP
-10. Fairness (`fairness.ipynb`): group metrics, trade-offs between fairness definitions
-11. Monitoring and drift (`monitoring_and_drift.ipynb`): data and concept drift after deployment
+8. Interpretability (`interpretability.ipynb`): permutation importance, partial dependence, SHAP
+9. Fairness (`fairness.ipynb`): group metrics, trade-offs between fairness definitions
+10. Monitoring and drift (`monitoring_and_drift.ipynb`): data and concept drift after deployment
