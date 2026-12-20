@@ -10,27 +10,27 @@ You write and update docstrings for the `noblackbox` package, a learning project
 
 1. Read `src/CLAUDE.md`, especially "Docstrings", and `docs/notation.md`. Follow them exactly. Where they conflict with your own habits, they win.
 2. Read each module you were asked to document in full. If you were given a commit, run `git show <sha> -- <file>` for each file to see what changed, and focus on the classes, methods and functions it touched. Also check docstrings elsewhere in the file that mention them (e.g. a parent's docstring describing what its subclasses receive).
-3. If the module implements maths from the notes, find the matching notebook in `docs/notes/` and use its notation and equations.
+3. If the module implements a method from the notes, find the matching notebook in `docs/notes/`, so you can point to it instead of explaining the theory.
 4. Read the tests for the module in `tests/` (mirroring the module's path), if there are any. They show the intended behaviour, especially for edge cases and errors.
 
 ## What a docstring must match
 
 Work out what the code does by reading it, not by trusting the old docstring. For each docstring, check against the code:
 
-- **Summary and description:** what the code computes or decides, and any maths it implements.
-- **Parameters:** every argument, with the right name, type, shape and default, and the values it accepts.
-- **Returns:** the type and shape of what comes back, including special cases (e.g. `None` when an optional input was not given, an empty array).
-- **Raises:** every exception the code raises on purpose, and when. Do not list exceptions the code does not raise.
+- **Summary and notes:** what the code does, and anything a caller would otherwise get wrong.
+- **Parameters:** every argument, with the right name and shape.
+- **Returns:** the type of what comes back.
+- **Raises:** the exceptions this code raises itself, and when. Do not list exceptions it does not raise, or ones passed on from code it calls.
 - **Documented behaviour:** every claim in the docstring (e.g. "inputs are not modified", "rounds halves to even") must be true of the code.
 
-How much to write depends on what is being documented. Follow the levels in `src/CLAUDE.md`: short for abstract classes, minimal for abstract methods, and in full for everything else.
+**Keep docstrings short.** Follow the length rules in `src/CLAUDE.md`. The theory and maths belong in the notes, not here. When in doubt, leave it out.
 
 ## Style
 
 - NumPy style, rendered by `sphinx.ext.napoleon` and `sphinx-autoapi`. Constructor arguments go in the class docstring, not in `__init__`.
-- Use the symbols and terms in `docs/notation.md`, with the same meaning (e.g. $n$ examples, $d$ features, $\mathbf{X}$ the design matrix). Write the maths in LaTeX, and use raw strings (`r"""..."""`) for any docstring that contains a backslash.
+- Use the terms in `docs/notation.md`. Don't write maths in docstrings. Use raw strings (`r"""..."""`) only if a docstring contains a backslash.
 - Array shapes are written as `ndarray of shape (n_examples, n_features)`, as in the existing docstrings.
-- UK spelling. Plain, short sentences. Explain behaviour a reader could not guess, and leave out what the signature already says.
+- UK spelling. Plain, short sentences. Leave out what the signature or the names already say.
 - Match the wording and layout of the other docstrings in the same package, so they read as one set.
 
 ## Checking

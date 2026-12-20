@@ -72,45 +72,38 @@ The notes separate **what is minimised** (a model's objective $J$) from **how it
 
 ## Docstrings
 
-Use **NumPy-style** docstrings (rendered by `sphinx.ext.napoleon` and `sphinx-autoapi`). Document a class's constructor arguments in the class docstring, not in `__init__`.
+Docstrings are **short, and for someone calling the code**. The theory, the maths and the reasons behind a method live in the notes (`docs/notes/`). A docstring says how to use the code, so that it does not get in the way of reading it.
 
-How much to write depends on what is being documented:
+Use **NumPy style** (rendered by `sphinx.ext.napoleon` and `sphinx-autoapi`). Document a class's constructor arguments in the class docstring, not in `__init__`.
 
-- **Abstract classes: keep it short.** A one-line summary, a sentence or two on what kind of classes the family covers and which methods subclasses implement, and a `Parameters` section for the constructor arguments. No maths, and no detail that belongs to a particular subclass.
-- **Abstract methods: keep it minimal.** A one-line summary, a sentence on how subclasses should implement it (what it receives and what it must return), and brief `Parameters` and `Returns` sections. No maths, and no `Raises` unless every subclass must raise it.
-- **Everything else is documented in full:** concrete classes and their public methods, public methods that a parent class implements for all its subclasses (e.g. the template method `Optimiser.minimise`), dataclasses, and module-level functions. These are what users call, so they carry the maths and the complete specification.
-
-A full docstring has:
-
-- a one-line summary;
-- the maths it implements, in LaTeX, using the **same notation as the notes**;
-- a description of what the parameters are;
-- `Parameters` and `Returns` sections, with array shapes;
-- `Raises`, if it raises.
+- **Summary line:** what it does, in one line. Always.
+- **Notes:** at most two or three sentences, and only for what a caller would otherwise get wrong, e.g. it changes an input, it leaves a model fitted, or a setting is worked out from the others. Leave out the theory, the steps the code takes, and edge cases nobody will hit.
+- **No maths.** Where the theory matters, point to the note, e.g. "See the cross-validation note."
+- **Parameters:** one line each, giving the shape of arrays and the meaning only where the name doesn't say it. Don't repeat the type hints.
+- **Returns:** the type, plus one line if it isn't obvious.
+- **Raises:** one line of conditions, for the errors this code raises itself. Don't list errors passed on from code it calls.
+- **Private and abstract methods:** one line, or nothing if the name says it all.
+- **Length:** about 20 lines at most for a public class or function. Anything longer probably belongs in the notes.
 
 ```python
-def mse(y: np.ndarray, y_hat: np.ndarray) -> float:
-    r"""Mean squared error.
-
-    .. math::
-
-        J = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2
+def mean_squared_error(y: np.ndarray, y_hat: np.ndarray) -> float:
+    """Average squared difference between targets and predictions.
 
     Parameters
     ----------
     y : ndarray of shape (n_examples,)
-        True targets.
     y_hat : ndarray of shape (n_examples,)
-        Predictions.
 
     Returns
     -------
     float
-        The mean squared error.
+
+    Raises
+    ------
+    ValueError
+        If ``y`` is not 1-D, is empty, or has a different shape from ``y_hat``.
     """
 ```
-
-Use raw strings (`r"""..."""`) for docstrings that contain LaTeX.
 
 To write or update docstrings, use the `docstring-writer` agent (`.claude/agents/docstring-writer.md`). It changes docstrings only, never code. After a commit that changes Python files in `src/`, a hook (`.claude/hooks/docstring_check.py`) asks for it to be run on the changed files, and for any fixes to go in a separate follow-up commit.
 

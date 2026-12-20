@@ -10,49 +10,27 @@ from .base import Objective, Optimiser
 
 
 class GradientDescent(Optimiser):
-    r"""Gradient descent with a fixed learning rate and any batch size.
+    """Gradient descent with a fixed learning rate and any batch size.
 
-    Each iteration is one pass over the dataset (an epoch). It shuffles the :math:`n`
-    examples, divides them into batches of :math:`B`, and updates the parameters once for
-    each batch :math:`\mathcal{B}`:
-
-    .. math::
-
-        \boldsymbol{\theta} \leftarrow \boldsymbol{\theta}
-        - \eta \, \nabla J_{\mathcal{B}}(\boldsymbol{\theta})
-
-    where :math:`\eta` is the learning rate and :math:`\nabla J_{\mathcal{B}}` is the
-    gradient estimated from the examples in the batch. That makes
-    :math:`\lceil n / B \rceil` updates per iteration. If :math:`B` does not divide
-    :math:`n`, the last batch is smaller.
-
-    If the batch holds the whole dataset, this is batch gradient descent: one update per
-    iteration, using the exact gradient :math:`\nabla J`, with no shuffling. With
-    :math:`B = 1` it is stochastic gradient descent.
-
-    With smaller batches, the gradient estimates are noisy and the parameters keep moving
-    around near the minimum, so a run may use all ``n_iter`` iterations without converging.
+    Each iteration is one epoch: the examples are shuffled and the parameters updated
+    once per batch. Small batches may never converge to ``tolerance``. See the gradient
+    descent note.
 
     Parameters
     ----------
     learning_rate : float, default 0.01
-        Learning rate :math:`\eta`, which sets the size of each step. Must be positive.
     batch_size : int or None, default None
-        Number of examples :math:`B` in each batch. If None, or at least :math:`n`, every
-        update uses the whole dataset.
+        If None, or at least the number of examples, each update uses the whole dataset.
     n_iter : int, default 1000
-        Maximum number of iterations, i.e. epochs.
+        Maximum number of epochs.
     tolerance : float, default 1e-5
-        Stop once the norm of the gradient over the whole dataset, checked after each
-        iteration, is below this.
     rng : numpy.random.Generator or None, default None
-        Random number generator for shuffling the examples. If None, a new unseeded
-        generator is created.
+        Used to shuffle the examples.
 
     Raises
     ------
     ValueError
-        If ``learning_rate`` is not positive, ``batch_size`` or ``n_iter`` is less than 1,
+        If ``learning_rate`` is not positive, or ``batch_size`` or ``n_iter`` is below 1,
         or ``tolerance`` is negative.
     """
 
@@ -80,10 +58,7 @@ class GradientDescent(Optimiser):
         return theta
 
     def _batches(self, n_examples: int) -> Iterator[np.ndarray | None]:
-        """Yield the row indices of each batch in one epoch.
-
-        Yields None once, meaning every example, if one batch holds the whole dataset.
-        """
+        """Yield the row indices of each batch in one epoch, or None once for all rows."""
         if self.batch_size is None or self.batch_size >= n_examples:
             yield None
             return
@@ -94,39 +69,22 @@ class GradientDescent(Optimiser):
 
 
 class BatchGradientDescent(GradientDescent):
-    r"""Gradient descent using the whole dataset for every update.
+    """Gradient descent using the whole dataset for every update.
 
-    This is :class:`GradientDescent` with one batch that holds all :math:`n` examples.
-    Each iteration (epoch) makes a single update, using the exact gradient of the
-    objective:
-
-    .. math::
-
-        \boldsymbol{\theta} \leftarrow \boldsymbol{\theta}
-        - \eta \, \nabla J(\boldsymbol{\theta})
-
-    where :math:`\eta` is the learning rate. Nothing is shuffled, so there is no
+    :class:`GradientDescent` with ``batch_size=None``: one update per iteration, with no
     randomness.
-
-    The steps shrink as the gradient does, so with a suitable learning rate the parameters
-    settle at a minimum instead of moving around near it. The cost is that every update
-    has to process all :math:`n` examples.
 
     Parameters
     ----------
     learning_rate : float, default 0.01
-        Learning rate :math:`\eta`, which sets the size of each step. Must be positive.
     n_iter : int, default 1000
-        Maximum number of iterations, i.e. epochs.
     tolerance : float, default 1e-5
-        Stop once the norm of the gradient over the whole dataset, checked after each
-        iteration, is below this.
 
     Raises
     ------
     ValueError
-        If ``learning_rate`` is not positive, ``n_iter`` is less than 1, or ``tolerance``
-        is negative.
+        If ``learning_rate`` is not positive, ``n_iter`` is below 1, or ``tolerance`` is
+        negative.
     """
 
     def __init__(
@@ -138,47 +96,25 @@ class BatchGradientDescent(GradientDescent):
 
 
 class StochasticGradientDescent(GradientDescent):
-    r"""Gradient descent using one example for each update.
+    """Gradient descent using one example for each update.
 
-    This is :class:`GradientDescent` with a batch size of :math:`B = 1`. Each iteration
-    (epoch) shuffles the :math:`n` examples, then updates the parameters once for each
-    example :math:`i` in turn, making :math:`n` updates:
-
-    .. math::
-
-        \boldsymbol{\theta} \leftarrow \boldsymbol{\theta}
-        - \eta \, \nabla J_i(\boldsymbol{\theta})
-
-    where :math:`\eta` is the learning rate and :math:`\nabla J_i` is the gradient
-    estimated from example :math:`i` alone. If :math:`J` is an average of per-example
-    losses, this is the gradient of one loss, :math:`\nabla \ell_i`, plus the full gradient
-    of the regularisation penalty, if there is one.
-
-    Each update is cheap, but its gradient is a very noisy estimate of :math:`\nabla J`.
-    With a fixed learning rate, the parameters usually keep moving around near the minimum
-    instead of settling, so a run may use all ``n_iter`` iterations without converging.
-
-    If the dataset has only one example, that example is the whole dataset, so each
-    iteration is one update with the exact gradient and no shuffling.
+    :class:`GradientDescent` with ``batch_size=1``. With a fixed learning rate the
+    parameters usually keep moving near the minimum, so a run may not converge.
 
     Parameters
     ----------
     learning_rate : float, default 0.01
-        Learning rate :math:`\eta`, which sets the size of each step. Must be positive.
     n_iter : int, default 1000
-        Maximum number of iterations, i.e. epochs.
+        Maximum number of epochs.
     tolerance : float, default 1e-5
-        Stop once the norm of the gradient over the whole dataset, checked after each
-        iteration, is below this.
     rng : numpy.random.Generator or None, default None
-        Random number generator for shuffling the examples. If None, a new unseeded
-        generator is created.
+        Used to shuffle the examples.
 
     Raises
     ------
     ValueError
-        If ``learning_rate`` is not positive, ``n_iter`` is less than 1, or ``tolerance``
-        is negative.
+        If ``learning_rate`` is not positive, ``n_iter`` is below 1, or ``tolerance`` is
+        negative.
     """
 
     def __init__(
@@ -194,53 +130,26 @@ class StochasticGradientDescent(GradientDescent):
 
 
 class MiniBatchGradientDescent(GradientDescent):
-    r"""Gradient descent using a small batch of examples for each update.
+    """Gradient descent using a small batch of examples for each update.
 
-    This is :class:`GradientDescent` whose batch size is always a number, never None.
-    Each iteration (epoch) shuffles the :math:`n` examples, divides them into batches of
-    :math:`B`, and updates the parameters once for each batch :math:`\mathcal{B}`:
-
-    .. math::
-
-        \boldsymbol{\theta} \leftarrow \boldsymbol{\theta}
-        - \eta \, \nabla J_{\mathcal{B}}(\boldsymbol{\theta})
-
-    where :math:`\eta` is the learning rate and :math:`\nabla J_{\mathcal{B}}` is the
-    gradient estimated from the examples in the batch. If :math:`J` is an average of
-    per-example losses, this is the average of :math:`\nabla \ell_i` over the batch, plus
-    the full gradient of the regularisation penalty, if there is one.
-
-    Each iteration makes :math:`\lceil n / B \rceil` updates. If :math:`B` does not divide
-    :math:`n`, the last batch is smaller.
-
-    Larger batches give less noisy gradients, but fewer updates per iteration. With a fixed
-    learning rate, the parameters usually keep moving around near the minimum, though less
-    than in :class:`StochasticGradientDescent` with the same learning rate, so a run may
-    use all ``n_iter`` iterations without converging.
-
-    If :math:`B \geq n`, each iteration is one update using the whole dataset, with no
-    shuffling, as in :class:`BatchGradientDescent`.
+    :class:`GradientDescent` with a batch size that cannot be None. The last batch of an
+    epoch is smaller if ``batch_size`` does not divide the number of examples.
 
     Parameters
     ----------
     learning_rate : float, default 0.01
-        Learning rate :math:`\eta`, which sets the size of each step. Must be positive.
     batch_size : int, default 10
-        Number of examples :math:`B` in each batch. Must be at least 1.
     n_iter : int, default 1000
-        Maximum number of iterations, i.e. epochs.
+        Maximum number of epochs.
     tolerance : float, default 1e-5
-        Stop once the norm of the gradient over the whole dataset, checked after each
-        iteration, is below this.
     rng : numpy.random.Generator or None, default None
-        Random number generator for shuffling the examples. If None, a new unseeded
-        generator is created.
+        Used to shuffle the examples.
 
     Raises
     ------
     ValueError
-        If ``learning_rate`` is not positive, ``batch_size`` is None or less than 1,
-        ``n_iter`` is less than 1, or ``tolerance`` is negative.
+        If ``learning_rate`` is not positive, ``batch_size`` is None or below 1,
+        ``n_iter`` is below 1, or ``tolerance`` is negative.
     """
 
     def __init__(

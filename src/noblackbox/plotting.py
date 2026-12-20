@@ -1,18 +1,8 @@
 """Colour scheme and Matplotlib style shared by the notes, the site and figures.
 
-The scheme is "plaster and eucalyptus": a dusty plaster pink paired with its
-complement, a cool eucalyptus green, on a warm beige background. In light mode
-the site uses deep eucalyptus for headings, deep plaster for links and beige for
-the page. Dark mode uses lighter eucalyptus and plaster on a warm charcoal page
-(the ``DARK_*`` constants), and these are for the site only.
-Figures need colours that can be told apart, including by readers with colour
-vision deficiencies, so the series colours set deep eucalyptus and terracotta
-(the plaster pink deepened) beside two supporting colours, slate blue and ochre.
-
-The Sphinx configuration (``docs/conf.py``) builds the site's light and dark
-themes from these constants, so the site and the figures always match. Figures
-look the same in both: white, with the same series colours. In dark mode the
-site frames them with a ``DARK_CARD`` panel.
+The ``DARK_*`` constants are for the site only: figures stay white in dark mode.
+``docs/conf.py`` builds the site's themes from these constants. See "Figures" in
+``docs/CLAUDE.md`` for the scheme and how to use it.
 """
 
 from __future__ import annotations
@@ -68,20 +58,9 @@ DARK_TAG_BACKGROUND = "#4a3530"  # highlights; important, warning and caution ad
 def apply_style() -> None:
     """Set Matplotlib's defaults to the notes' figure style.
 
-    Sets text, axis labels and titles to ``INK``, the axes' edges, ticks and
-    tick labels to ``MUTED``, and grid lines to ``GRID``. Sets the colour cycle to
-    ``SERIES``, so that lines and markers plotted without a colour use the
-    series colours in order. Figures, saved figures and axes keep a white
-    background, so they stand out as panels on the site's beige page. The
-    style has no dark variant: figures stay white in the site's dark mode too.
-
-    It also sets the layout: a resolution of 110 dpi, 10.5 pt text, bold
-    11 pt titles, no top or right spines, a grid on every axes with 0.6 pt
-    lines, 2 pt plotted lines and legends without a frame.
-
-    Call it once, in a notebook's first figure cell. It changes global
-    state (``matplotlib.rcParams``) for the rest of the session. Only the
-    settings above are changed, and calling it again has no further effect.
+    Call it once, in a notebook's first figure cell. It changes
+    ``matplotlib.rcParams`` for the rest of the session, including the colour
+    cycle (``SERIES``) and a white figure background.
     """
     mpl.rcParams.update(
         {

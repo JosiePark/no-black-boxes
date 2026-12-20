@@ -11,122 +11,50 @@ import numpy as np
 class Objective(ABC):
     """Abstract parent class for functions that an optimiser can minimise.
 
-    Covers the objectives of models, which hold one dataset, and plain test functions,
-    which have no data. Subclasses implement :attr:`n_examples`, :attr:`n_parameters`,
-    :meth:`value` and :meth:`gradient`, and take any data they need in their constructor.
+    Subclasses take any data in their constructor. Objectives with no data report one
+    example.
     """
 
     @property
     @abstractmethod
     def n_examples(self) -> int:
-        """Number of examples in the dataset.
-
-        Subclasses with no data return 1.
-
-        Returns
-        -------
-        int
-            The number of examples.
-        """
+        """Number of examples in the dataset (1 if there is no data)."""
 
     @property
     @abstractmethod
     def n_parameters(self) -> int:
-        """Number of parameters, i.e. the length of ``theta``.
-
-        Subclasses count every parameter that is fitted, including any bias.
-
-        Returns
-        -------
-        int
-            The number of parameters.
-        """
+        """Length of ``theta``, including any bias."""
 
     @abstractmethod
     def value(self, theta: np.ndarray) -> float:
-        """Evaluate the objective over the whole dataset.
-
-        Subclasses include any regularisation penalty, and must not modify ``theta``.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_parameters,)
-            Parameters to evaluate the objective at.
-
-        Returns
-        -------
-        float
-            The value of the objective.
-        """
+        """Objective over the whole dataset, including any regularisation."""
 
     @abstractmethod
     def gradient(self, theta: np.ndarray, indices: np.ndarray | None = None) -> np.ndarray:
-        """Evaluate the gradient, over the whole dataset or a batch of examples.
-
-        Over a batch, subclasses return an estimate of the full gradient on the same
-        scale: if the objective is a mean over examples, average over the batch. Include
-        any regularisation penalty in full, whatever the batch. Subclasses with no data
-        ignore ``indices``. Must not modify ``theta``.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_parameters,)
-            Parameters to evaluate the gradient at.
-        indices : ndarray of shape (batch_size,) or None, default None
-            Row indices of the examples in the batch. If None, use every example.
-
-        Returns
-        -------
-        ndarray of shape (n_parameters,)
-            The gradient of the objective.
-        """
+        """Gradient over the examples in ``indices`` (all if None), on the full-data scale."""
 
 
 class TwiceDifferentiableObjective(Objective):
-    """Abstract parent class for objectives that also provide their Hessian.
-
-    Covers objectives for optimisers that use curvature, such as Newton's method.
-    Subclasses implement :meth:`hessian`, as well as everything in :class:`Objective`.
-    """
+    """Abstract parent class for objectives that also provide their Hessian."""
 
     @abstractmethod
     def hessian(self, theta: np.ndarray) -> np.ndarray:
-        """Evaluate the Hessian over the whole dataset.
-
-        Subclasses return the full symmetric matrix of second derivatives, including those
-        of any regularisation penalty, and must not modify ``theta``.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_parameters,)
-            Parameters to evaluate the Hessian at.
-
-        Returns
-        -------
-        ndarray of shape (n_parameters, n_parameters)
-            The Hessian of the objective.
-        """
+        """Hessian over the whole dataset, of shape (n_parameters, n_parameters)."""
 
 
 @dataclass
 class OptimisationResult:
-    r"""The outcome of one run of an optimiser.
-
-    Holds the final parameters :math:`\boldsymbol{\theta}^{(T)}` after :math:`T`
-    iterations, and the value of the objective at every iteration on the way there.
+    """The outcome of one run of an optimiser.
 
     Parameters
     ----------
     theta : ndarray of shape (n_parameters,)
-        Final parameters :math:`\boldsymbol{\theta}^{(T)}`.
+        Final parameters.
     history : ndarray of shape (n_iterations + 1,)
-        Objective values :math:`J(\boldsymbol{\theta}^{(0)}), \dots,
-        J(\boldsymbol{\theta}^{(T)})`, starting with the value at the initial parameters.
+        Objective value at the start and after each iteration.
     n_iterations : int
-        Number of iterations :math:`T` that were run.
     converged : bool
-        Whether the run stopped because it met the convergence criterion. False if it
-        ran out of iterations or the objective stopped being finite.
+        True only if the run stopped because the gradient norm fell below ``tolerance``.
     """
 
     theta: np.ndarray
@@ -138,19 +66,19 @@ class OptimisationResult:
 class Optimiser(ABC):
     """Abstract parent class for iterative methods that minimise an objective.
 
-    Covers methods that improve the parameters step by step, such as gradient descent
-    and Newton's method. Subclasses implement :meth:`_step`, which runs one iteration,
-    and may override :meth:`_reset` if they keep state between iterations or need to check
-    the objective before a run; :meth:`minimise` is shared.
+    Subclasses implement :meth:`_step`, and may override :meth:`_reset`.
 
     Parameters
     ----------
     n_iter : int, default 1000
-        Maximum number of iterations. One iteration is one pass over the dataset, so a
-        mini-batch method updates the parameters several times in each.
+        Maximum number of iterations, each one pass over the dataset.
     tolerance : float, default 1e-5
-        Stop once the norm of the gradient is below this. If 0, always run ``n_iter``
-        iterations, unless the objective stops being finite.
+        Stop once the norm of the full gradient is below this.
+
+    Raises
+    ------
+    ValueError
+        If ``n_iter`` is less than 1 or ``tolerance`` is negative or NaN.
     """
 
     def __init__(self, n_iter: int = 1000, tolerance: float = 1e-5) -> None:
@@ -162,46 +90,26 @@ class Optimiser(ABC):
         self.tolerance = tolerance
 
     def minimise(self, objective: Objective, theta_0: np.ndarray) -> OptimisationResult:
-        r"""Minimise an objective, starting from the given parameters.
+        """Minimise an objective, starting from ``theta_0``.
 
-        Starting from :math:`\boldsymbol{\theta}^{(0)}`, repeatedly applies the
-        subclass's update to get :math:`\boldsymbol{\theta}^{(1)},
-        \boldsymbol{\theta}^{(2)}, \dots`, recording :math:`J` after each iteration.
-        It stops at the first iteration :math:`t` where one of these holds:
-
-        - the gradient over the whole dataset is close to zero, so the parameters are
-          near a flat point of :math:`J`, which is the only case that counts as converged:
-
-          .. math::
-
-              \lVert \nabla J(\boldsymbol{\theta}^{(t)}) \rVert_2 < \texttt{tolerance}
-
-        - :math:`J(\boldsymbol{\theta}^{(t)})` is infinite or NaN, usually because the
-          steps are too large and the parameters have diverged;
-        - :math:`t = \texttt{n\_iter}`.
-
-        The starting point is checked too, so a run that starts at a flat point takes no
-        iterations. Each call is a fresh run: nothing carries over from earlier calls,
-        except the state of any random number generator the subclass uses.
+        Stops when the gradient norm is below ``tolerance``, the objective is no longer
+        finite, or after ``n_iter`` iterations. The starting point is checked too, so a
+        run can take zero iterations.
 
         Parameters
         ----------
         objective : Objective
-            The objective :math:`J` to minimise.
         theta_0 : ndarray of shape (n_parameters,)
-            Initial parameters :math:`\boldsymbol{\theta}^{(0)}`. Not modified.
+            Initial parameters. Not modified.
 
         Returns
         -------
         OptimisationResult
-            The final parameters, the history of the objective, the number of iterations
-            and whether the run converged.
 
         Raises
         ------
         ValueError
-            If ``theta_0`` does not have shape ``(n_parameters,)``. Subclasses may raise
-            further errors; see each subclass.
+            If ``theta_0`` does not have shape ``(n_parameters,)``.
         """
         if theta_0.shape != (objective.n_parameters,):
             raise ValueError(
@@ -230,53 +138,11 @@ class Optimiser(ABC):
 
     @abstractmethod
     def _step(self, objective: Objective, theta: np.ndarray) -> np.ndarray:
-        """Run one iteration, i.e. one pass over the dataset.
-
-        Called repeatedly by :meth:`minimise`. Subclasses get the derivatives they need
-        from ``objective`` and return the updated parameters as a new array, without
-        modifying ``theta``.
-
-        Parameters
-        ----------
-        objective : Objective
-            The objective to minimise.
-        theta : ndarray of shape (n_parameters,)
-            Current parameters.
-
-        Returns
-        -------
-        ndarray of shape (n_parameters,)
-            The updated parameters.
-        """
+        """Run one iteration and return the new parameters, without modifying ``theta``."""
 
     def _reset(self, objective: Objective, theta: np.ndarray) -> None:  # noqa: B027
-        """Prepare for a new run.
-
-        Called once by :meth:`minimise`, before the first iteration. Does nothing by
-        default. Subclasses override it to clear any state they keep between iterations,
-        or to check that they can minimise this kind of objective.
-
-        Parameters
-        ----------
-        objective : Objective
-            The objective about to be minimised.
-        theta : ndarray of shape (n_parameters,)
-            Initial parameters. Must not be modified.
-        """
+        """Prepare for a new run, before the first iteration. Does nothing by default."""
 
     def _has_converged(self, objective: Objective, theta: np.ndarray) -> bool:
-        """Check whether the norm of the full gradient is below ``tolerance``.
-
-        Parameters
-        ----------
-        objective : Objective
-            The objective being minimised.
-        theta : ndarray of shape (n_parameters,)
-            Current parameters.
-
-        Returns
-        -------
-        bool
-            True if the run can stop.
-        """
+        """Check whether the norm of the full gradient is below ``tolerance``."""
         return bool(np.linalg.norm(objective.gradient(theta)) < self.tolerance)

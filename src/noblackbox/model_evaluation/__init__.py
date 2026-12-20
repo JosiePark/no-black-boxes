@@ -1,1 +1,1 @@
-"""Evaluating models: splitting data into training, validation and test sets."""
+"""Evaluating models: data splitting, cross-validation, losses and bias-variance."""

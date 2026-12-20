@@ -50,7 +50,7 @@ COLOUR_NAMES = [
 # The dark-mode colours used for text on DARK_BACKGROUND.
 DARK_TEXT_NAMES = ["DARK_TEXT", "DARK_MUTED", "DARK_HEADING", "DARK_LINK"]
 
-# The settings the apply_style docstring lists, with the values it documents.
+# The settings apply_style changes. It must leave every other rcParams setting alone.
 STYLE_KEYS = {
     "figure.dpi",
     "figure.facecolor",
